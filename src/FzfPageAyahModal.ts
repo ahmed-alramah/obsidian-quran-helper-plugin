@@ -1,7 +1,11 @@
 import type { App, Editor } from "obsidian";
 import { MarkdownView, Notice, SuggestModal } from "obsidian";
 import type { IndexedAyah, PageEntry } from "./types";
-import { normalizeArabic } from "./utils";
+import {
+  normalizeArabic,
+  formatBlockquoteAyahs,
+  formatCalloutAyahs,
+} from "./utils";
 import type QuranHelper from "../main";
 
 type PageAyahItem =
@@ -101,22 +105,10 @@ export class FzfPageAyahModal extends SuggestModal<PageAyahItem> {
     if (!first || !last) return;
     const header = `الصفحة ${this.entry.page} — ${first.surah_name} (${first.ayah_id}) إلى ${last.surah_name} (${last.ayah_id})`;
 
-    let content = "";
-
-    if (outputFormat === "blockquote") {
-      content = `> ## ${header}\n>\n`;
-      ayahs.forEach((ayah) => {
-        content += `> ${ayah.ayah_id}. ${ayah.text}\n`;
-      });
-      content += `\n`;
-    } else {
-      const type = calloutType || "quran";
-      content = `> [!${type}] ${header}\n> `;
-      ayahs.forEach((ayah) => {
-        content += `${ayah.text} (${ayah.ayah_id}) `;
-      });
-      content += `\n`;
-    }
+    const content =
+      outputFormat === "blockquote"
+        ? formatBlockquoteAyahs(header, ayahs) + `\n`
+        : formatCalloutAyahs(header, ayahs, calloutType);
 
     this.insertContent(editor, content);
   }

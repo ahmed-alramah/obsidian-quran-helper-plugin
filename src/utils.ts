@@ -21,6 +21,36 @@ export function normalizeArabic(text: string): string {
   );
 }
 
+interface FormattableAyah {
+  ayah_id: number;
+  text: string;
+}
+
+export function formatBlockquoteAyahs(
+  header: string,
+  ayahs: FormattableAyah[],
+): string {
+  let content = `> ## ${header}\n>\n`;
+  ayahs.forEach((ayah) => {
+    content += `> ${ayah.ayah_id}. ${ayah.text}\n`;
+  });
+  return content;
+}
+
+export function formatCalloutAyahs(
+  header: string,
+  ayahs: FormattableAyah[],
+  calloutType?: string,
+): string {
+  const type = calloutType || "quran";
+  let content = `> [!${type}] ${header}\n> `;
+  ayahs.forEach((ayah) => {
+    content += `${ayah.text} (${ayah.ayah_id}) `;
+  });
+  content += `\n`;
+  return content;
+}
+
 export function parseAyahNoteTags(rawTags: string): string[] {
   return rawTags
     .split(",")
