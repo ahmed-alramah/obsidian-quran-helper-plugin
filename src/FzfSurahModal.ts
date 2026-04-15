@@ -4,6 +4,7 @@ import { quranDataService } from "./QuranDataService";
 import { surahDataService } from "./SurahDataService";
 import { SurahSearch } from "./SurahSearch";
 import type { IndexedSurah } from "./types";
+import { formatBlockquoteAyahs, formatCalloutAyahs } from "./utils";
 import type QuranHelper from "../main";
 
 export class FzfSurahModal extends SuggestModal<IndexedSurah> {
@@ -81,27 +82,10 @@ export class FzfSurahModal extends SuggestModal<IndexedSurah> {
       let content = "";
 
       if (outputFormat === "blockquote") {
-        // Header
-        content = `> ## ${surah.name} \n>\n`;
-
-        // Verses
-        surahAyahs.forEach((ayah) => {
-          content += `> ${ayah.ayah_id}. ${ayah.text}\n`;
-        });
-        content += `\n\n`;
+        content = formatBlockquoteAyahs(`${surah.name} `, surahAyahs) + `\n\n`;
       } else {
-        // Callout format
-        const type = calloutType || "quran";
-
-        // Header
-        content = `> [!${type}] ${surah.name}\n`;
-
-        // Verses
-        content += "> ";
-        surahAyahs.forEach((ayah) => {
-          content += `${ayah.text} (${ayah.ayah_id}) `;
-        });
-        content += `\n\n`;
+        content =
+          formatCalloutAyahs(surah.name, surahAyahs, calloutType) + `\n`;
       }
 
       const cursor = editor.getCursor();
